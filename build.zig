@@ -52,6 +52,13 @@ const implementations = [_]ImplementationDesc{
         .custom = customPhi,
         .options = optionsPhi,
     },
+    .{
+        .name = "novus",
+        .root_source_file = "src/novus/lib.zig",
+        .vulkan_version = .{ .major = 1, .minor = 0, .patch = 0 },
+        .custom = customNovus,
+        .options = optionsNovus,
+    },
 };
 
 const RunningMode = enum {
@@ -675,4 +682,27 @@ fn addEmbeddedPhiDaemon(b: *std.Build, daemon: std.Build.LazyPath) std.Build.Laz
     return wf.add("phi_daemon.zig",
         \\pub const data = @embedFile("phi_device.mic");
     );
+}
+
+fn customNovus(
+    b: *std.Build,
+    _: *Step.Compile,
+    lib_mod: *std.Build.Module,
+    _: *std.Build.Module,
+    _: *std.Build.Module,
+    base_c_mod: *std.Build.Module,
+    target: std.Build.ResolvedTarget,
+    optimize: std.builtin.OptimizeMode,
+    use_llvm: bool,
+) !void {
+    _ = b;
+    _ = optimize;
+    _ = target;
+    _ = use_llvm;
+    lib_mod.addImport("novus_c", base_c_mod);
+}
+
+fn optionsNovus(b: *std.Build, options: *Step.Options) !void {
+    _ = b;
+    _ = options;
 }
